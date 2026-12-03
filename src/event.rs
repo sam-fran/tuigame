@@ -28,7 +28,6 @@ pub fn handle_events(app: &mut App) -> Result<()> {
 			KeyCode::Right | KeyCode::Char('d') => app.right(),
 
 			// REMEMBER TO REMOVE THESE
-
 			KeyCode::Char('h') => app.heal(49),
 			KeyCode::Char('g') => app.damage(49),
 
