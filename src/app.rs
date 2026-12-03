@@ -1,9 +1,9 @@
 use ratatui::{
 	Frame,
-	layout::{Constraint, Direction, Layout},
+	layout::{Constraint, Direction, Alignment, Layout},
 	style::{Color, Style},
+	symbols::border,
 	widgets::{Block, Borders, LineGauge, Paragraph, canvas},
-	symbols::border
 };
 
 pub struct App {
@@ -16,6 +16,13 @@ enum GameScene {
 	MainGame,
 	DeathScreen,
 }
+
+const YOU_DIED: &str = concat!(
+r" __ __            ____  _       _   ", "\n",
+r"|  |  |___ _ _   |    \|_|___ _| |  ", "\n",
+r"|_   _| . | | |  |  |  | | -_| . |_ ", "\n",
+r"  |_| |___|___|  |____/|_|___|___|_|", "\n",
+);
 
 impl App {
 	pub fn render(&self, frame: &mut Frame) {
@@ -37,7 +44,11 @@ impl App {
 				let title_bar = Paragraph::new("Title TBD")
 					.style(Style::new().fg(Color::Blue))
 					.centered()
-					.block(Block::new().borders(Borders::BOTTOM | Borders::RIGHT).border_set(border::ROUNDED));
+					.block(
+						Block::new()
+							.borders(Borders::BOTTOM | Borders::RIGHT)
+							.border_set(border::ROUNDED),
+					);
 				frame.render_widget(title_bar, top_bar[0]);
 
 				let hp_gauge = LineGauge::default()
@@ -53,7 +64,22 @@ impl App {
 					.paint(|ctx| {});
 				frame.render_widget(game_canvas, chunks[1]);
 			}
-			GameScene::DeathScreen => {}
+			GameScene::DeathScreen => {
+				let paragraph = Paragraph::new(YOU_DIED)
+					.alignment(Alignment::Center)
+					.style(Style::default().fg(Color::LightRed));
+
+				let vertical = Layout::default()
+					.direction(Direction::Vertical)
+					.constraints([
+						Constraint::Fill(1),
+						Constraint::Length(4),
+						Constraint::Fill(1),
+					])
+					.split(frame.area());
+
+				frame.render_widget(paragraph, vertical[1]);
+			}
 		}
 	}
 
