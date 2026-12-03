@@ -8,8 +8,6 @@ use ratatui::{
 pub struct App {
 	pub quitting: bool,
 	health: u16,
-	xp: u16,
-	next_level_xp: u16,
 }
 
 impl App {
@@ -46,34 +44,10 @@ impl App {
 
 		frame.render_widget(hp_gauge, hp_chunks[1]);
 
-		let xp_chunks = Layout::default()
-			.direction(Direction::Horizontal)
-			.constraints([Constraint::Length(2), Constraint::Min(0)])
-			.split(main_chunks[1]);
-
-		frame.render_widget(
-			Paragraph::new("XP")
-				.alignment(Alignment::Left)
-				.style(Style::default().fg(Color::LightBlue).bg(Color::Black)),
-			xp_chunks[0],
-		);
-
-		let xp_gauge = LineGauge::default()
-			.label("")
-			.filled_symbol("█")
-			.filled_style(Style::default().fg(Color::LightBlue).bg(Color::Black))
-			.ratio(self.xp as f64 / self.next_level_xp as f64);
-
-		frame.render_widget(xp_gauge, xp_chunks[1]);
-
 		let main_canvas = canvas::Canvas::default()
 			.block(Block::default())
 			.paint(|ctx| {});
 		frame.render_widget(main_canvas, main_chunks[2]);
-	}
-
-	pub fn quit(&mut self) {
-		self.quitting = true;
 	}
 
 	pub fn damage(&mut self, amount: u16) {
@@ -87,16 +61,13 @@ impl App {
 		self.health = self.health.saturating_add(amount).min(1000);
 	}
 
-	pub fn gain_experience(&mut self, amount: u16) {
-		self.xp = self.xp.saturating_add(amount);
-		if self.xp >= self.next_level_xp {
-			self.level_up();
-		}
-	}
+	pub fn up(&mut self) {}
 
-	fn level_up(&mut self) {
-		todo!("Handle level up");
-	}
+	pub fn down(&mut self) {}
+
+	pub fn left(&mut self) {}
+
+	pub fn right(&mut self) {}
 }
 
 impl Default for App {
@@ -104,8 +75,6 @@ impl Default for App {
 		App {
 			quitting: false,
 			health: 1000,
-			xp: 0,
-			next_level_xp: 100,
 		}
 	}
 }
